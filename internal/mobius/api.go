@@ -87,7 +87,7 @@ func NewAPIServer(hlServer *hotline.Server, online OnlineLister, reloadFunc func
 	srv.mux.Handle("/api/v1/reload", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.ReloadHandler(reloadFunc)))))
 	srv.mux.Handle("/api/v1/shutdown", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.ShutdownHandler))))
 	srv.mux.Handle("/api/v1/stats", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.RenderStats))))
-		srv.mux.Handle("/api/v1/broadcast", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.BroadcastHandler))))
+	srv.mux.Handle("/api/v1/broadcast", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.BroadcastHandler))))
 
 	return &srv
 }
@@ -261,7 +261,7 @@ func (srv *APIServer) ShutdownHandler(w http.ResponseWriter, r *http.Request) {
 
 // BroadcastRequest represents a broadcast message payload.
 type BroadcastRequest struct {
-		Message string `json:"message"`
+	Message string `json:"message"`
 }
 
 // BroadcastHandler sends a server message to all connected clients.
@@ -272,24 +272,24 @@ type BroadcastRequest struct {
 // used by HandleUserBroadcast behind the API key, so the web server
 // control can broadcast without holding a Hotline login.
 func (srv *APIServer) BroadcastHandler(w http.ResponseWriter, r *http.Request) {
-		var req BroadcastRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-					http.Error(w, "invalid request", http.StatusBadRequest)
-					return
-				}
-	
-		if req.Message == "" {
-					http.Error(w, "message required", http.StatusBadRequest)
-					return
-				}
-	
-		srv.hlServer.SendAll(
-					hotline.TranServerMsg,
-					hotline.NewField(hotline.FieldData, []byte(req.Message)),
-					hotline.NewField(hotline.FieldChatOptions, []byte{0}),
-				)
-	
-		_, _ = w.Write([]byte(`{"msg":"broadcast sent"}`))
+	var req BroadcastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+
+	if req.Message == "" {
+		http.Error(w, "message required", http.StatusBadRequest)
+		return
+	}
+
+	srv.hlServer.SendAll(
+		hotline.TranServerMsg,
+		hotline.NewField(hotline.FieldData, []byte(req.Message)),
+		hotline.NewField(hotline.FieldChatOptions, []byte{0}),
+	)
+
+	_, _ = w.Write([]byte(`{"msg":"broadcast sent"}`))
 }
 
 // ReloadHandler triggers a reload of the server configuration.
