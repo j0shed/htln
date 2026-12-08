@@ -38,7 +38,12 @@ external add-on.
   - `hotline2`: the Hotline 2.0 proprietary protocol.
   - `tracker-hotline`: HTRK v1/v2/v3 listing and v1/v3
     registration, plus the BigRedH JSON source. Makes htln a
-    Hotline tracker.
+    Hotline tracker. The tracker runs on the same host as the
+    server (TCP 5498 for listing, UDP 5499 for registration),
+    so it is reachable at the server's address and at any
+    other domain or subdomain pointed at that host. It has its
+    own settings page, including "List my server on my
+    tracker".
   - `tracker-kdx`: the new KDX tracker protocol client.
   - `tracker-carracho`: Classic Carracho tracker support, once
     its wire format is documented.
@@ -106,6 +111,27 @@ external add-on.
 - The panel never shows an API key after creation. A key is shown
   once, when the add-on is created, and then only as a hint of
   its last few characters.
+
+## Plugin settings pages
+
+- Every plugin gets its own settings page, reached from the
+  Plugins section. The page shows only that plugin's settings.
+- A plugin declares its settings in the module registry: each
+  setting has a name, a type (checkbox, text, number, list), a
+  default, and a short description. The panel renders the page
+  from that declaration. A plugin never writes its own panel
+  HTML.
+- Changing a plugin's settings saves them to the htln config
+  and restarts htln if the plugin needs a restart to apply
+  them, or applies them live if it does not. The plugin says
+  which in its declaration.
+- Tracker plugin settings include "List my server on my
+  tracker", a checkbox. When checked, the server registers
+  itself with its own built-in tracker automatically. There is
+  no need to add your own tracker address to the trackers list
+  in config. When unchecked, the server does not list itself
+  on its own tracker, and listing it takes a manual entry in
+  the trackers list like any other tracker.
 
 ## Rules
 
