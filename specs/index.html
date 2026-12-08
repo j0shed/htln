@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>htln specs - Hotline 2.0</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+body { font-family: Georgia, serif; max-width: 700px; margin: 40px auto; padding: 0 20px; background: #f5f0e6; color: #222; }
+h1 { font-size: 28px; }
+h1 a { color: #222; text-decoration: none; }
+p { line-height: 1.5; }
+ul { line-height: 1.8; }
+a { color: #1a4fa0; }
+.note { font-size: 14px; color: #555; border-top: 1px solid #ccc; padding-top: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<h1><a href="/">htln specs</a></h1>
+<p>Public specs for htln, the Hotline server. These cover the open parts: the plugin system, the web module, the relay proxy, the relay, the tracker, and the web client.</p>
+<ul>
+<li><a href="PLUGIN_SYSTEM_SPEC.md">Plugin system</a> - Built-in modules we made, plus an external API so anyone can write and import their own add-ons.</li>
+<li><a href="WEB_MODULE_SPEC.md">Web module</a> - The relay plus the web client in one package, so any htln server is web-capable.</li>
+<li><a href="RELAY_PROXY_SPEC.md">Relay proxy</a> - A proxy mode for the relay, so the web client can log into servers that run no relay of their own. Off by default.</li>
+<li><a href="HLRELAY_SPEC.md">Web relay</a> - How a browser reaches a classic Hotline server, and how it runs here.</li>
+<li><a href="TRACKER_RESEARCH_2026-12-07.md">Tracker research</a> - Hotline, KDX, and Carracho trackers, HTRK v1/v2/v3, federation, and the plan for a tracker that supports them all.</li>
+<li><a href="WEB_CLIENT_SPEC.md">Web client</a> - Hotline in the browser, chat-first.</li>
+</ul>
+<p>Also on GitHub: <a href="https://github.com/j0shed/htln/tree/master/specs">github.com/j0shed/htln/tree/master/specs</a></p>
+<p class="note">Proprietary Hotline 2.0 specs (the Hotline 2.0 protocol, identity, icon persistence, and the blueprint) are not published here. They live in the private Hotline 2.0 workspace.</p>
+<p class="note">Hotline 2.0 is a Shear LLC project. <a href="/">hl.htln.fyi</a></p>
+</body>
+</html>

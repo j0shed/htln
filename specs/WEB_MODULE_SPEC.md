@@ -93,6 +93,26 @@ Module config, in the htln config file:
 - `web.trusted_proxy`: addresses of proxies whose forwarded
   header is believed. Default 127.0.0.1 (Caddy on the host).
 
+## Proxy mode
+
+The relay also has a proxy mode, so the web client can log into
+servers that run no relay of their own. The client tries a
+server's own relay first, and if that fails it falls back to
+our proxy relay, which dials that server's classic port for it.
+See `RELAY_PROXY_SPEC.md` for the full design: the URL format
+(`/proxy/trtp` and `/proxy/htxf` with a `host` and `port` query),
+the port 5500 and public-host-only restrictions, and the limits.
+
+- Config: `web.proxy_enabled`, default off. It appears as a
+  toggle on the web module's settings page in the server control
+  panel.
+- Until the web module ships, a standalone service
+  (`hl-proxy-relay`, in `tools/hl-proxy-relay/`, listening on
+  127.0.0.1:5703) provides the proxy, with its own config file
+  and `enabled` key. When the web module ships, the standalone
+  service is retired and the module's relay gains the proxy
+  paths and the setting. The client fallback does not change.
+
 ## Panel
 
 The server control panel shows the web module in the Plugins
@@ -135,3 +155,6 @@ the client and the relay; the classic ports keep working.
 - 2026-12-07: spec written, after studying hxd-ng
   `docs/relay.md` and the hlrelay crate (crates/hlrelay).
   Awaiting Joshua's review before any code.
+- 2026-12-08: proxy mode specified in `RELAY_PROXY_SPEC.md`.
+  A standalone proxy service (`hl-proxy-relay`) is the interim
+  implementation, to be folded into this module's relay.

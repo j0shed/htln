@@ -1,8 +1,8 @@
 # htln specs
 
 Public specs for htln, the Hotline server. These are the specs for
-the open parts: the plugin system, the web module, the relay, the
-tracker, and the web client.
+the open parts: the plugin system, the web module, the relay proxy,
+the relay, the tracker, and the web client.
 
 Proprietary Hotline 2.0 specs (the Hotline 2.0 protocol, identity,
 icon persistence, and the blueprint) are not published here. They
@@ -15,6 +15,9 @@ live in the private Hotline 2.0 workspace.
   import their own add-ons.
 - `WEB_MODULE_SPEC.md` - The `web` module: a relay plus the web
   client in one package, so any htln server is web-capable.
+- `RELAY_PROXY_SPEC.md` - The relay proxy: a proxy mode for the
+  relay, so the web client can log into servers that run no relay
+  of their own. Off by default.
 - `HLRELAY_SPEC.md` - The WebSocket relay: how a browser reaches
   a classic Hotline server, and how it runs here.
 - `TRACKER_RESEARCH_2026-12-07.md` - Tracker research: Hotline,
