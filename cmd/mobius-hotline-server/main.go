@@ -19,6 +19,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/jhalter/mobius/hotline"
+	_ "github.com/jhalter/mobius/internal/htln/modules/servercontrol"
 	"github.com/jhalter/mobius/internal/mobius"
 	"github.com/oleksandr/bonjour"
 	"github.com/redis/go-redis/v9"
@@ -249,6 +250,10 @@ func main() {
 
 	if *apiAddr != "" {
 		sh := mobius.NewAPIServer(srv, onlineLister, reloadFunc, slogger, *apiKey)
+		// Load the enabled built-in modules. The server-control module
+		// provides POST /api/v1/broadcast; a module that fails to load
+		// is logged and skipped.
+		sh.MountModules(config.Modules)
 		go sh.Serve(*apiAddr)
 	}
 

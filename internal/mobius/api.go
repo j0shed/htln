@@ -10,6 +10,7 @@ import (
 	"net/http"
 
 	"github.com/jhalter/mobius/hotline"
+	"github.com/jhalter/mobius/internal/htln/modules"
 )
 
 // OnlineLister returns the list of currently online users. It is implemented by
@@ -87,9 +88,33 @@ func NewAPIServer(hlServer *hotline.Server, online OnlineLister, reloadFunc func
 	srv.mux.Handle("/api/v1/reload", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.ReloadHandler(reloadFunc)))))
 	srv.mux.Handle("/api/v1/shutdown", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.ShutdownHandler))))
 	srv.mux.Handle("/api/v1/stats", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.RenderStats))))
-	srv.mux.Handle("/api/v1/broadcast", srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(srv.BroadcastHandler))))
 
 	return &srv
+}
+
+// MountModules loads the enabled built-in modules and mounts the API
+// routes they declare, wrapped in the same log and auth middleware as
+// the core routes. A module that fails to load is logged and skipped,
+// and the server starts without it. A route that cannot be mounted
+// is logged and skipped rather than stopping the server.
+func (srv *APIServer) MountModules(enabled map[string]bool) []modules.Loaded {
+	host := &modules.Host{Server: srv.hlServer, Logger: srv.logger}
+	loaded := modules.Default.Load(enabled, host)
+	for _, l := range loaded {
+		for _, rt := range l.Routes {
+			srv.mountRoute(l.Module.Name, rt)
+		}
+	}
+	return loaded
+}
+
+func (srv *APIServer) mountRoute(moduleName string, rt modules.Route) {
+	defer func() {
+		if err := recover(); err != nil {
+			srv.logger.Error("module route refused", "module", moduleName, "route", rt.Pattern, "err", err)
+		}
+	}()
+	srv.mux.Handle(rt.Pattern, srv.logMiddleware(srv.authMiddleware(http.HandlerFunc(rt.Handler))))
 }
 
 // OnlineHandler returns a list of currently online users with their login, nickname, and IP address.
@@ -257,39 +282,6 @@ func (srv *APIServer) ShutdownHandler(w http.ResponseWriter, r *http.Request) {
 	go srv.hlServer.Shutdown(msg)
 
 	_, _ = io.WriteString(w, `{ "msg": "server shutting down" }`)
-}
-
-// BroadcastRequest represents a broadcast message payload.
-type BroadcastRequest struct {
-	Message string `json:"message"`
-}
-
-// BroadcastHandler sends a server message to all connected clients.
-// POST /api/v1/broadcast
-// Hotline 2.0 addition: upstream Mobius has no broadcast endpoint;
-// broadcast exists only as a protocol transaction (TranUserBroadcast)
-// sent by a logged-in admin client. This exposes the same SendAll
-// used by HandleUserBroadcast behind the API key, so the web server
-// control can broadcast without holding a Hotline login.
-func (srv *APIServer) BroadcastHandler(w http.ResponseWriter, r *http.Request) {
-	var req BroadcastRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "invalid request", http.StatusBadRequest)
-		return
-	}
-
-	if req.Message == "" {
-		http.Error(w, "message required", http.StatusBadRequest)
-		return
-	}
-
-	srv.hlServer.SendAll(
-		hotline.TranServerMsg,
-		hotline.NewField(hotline.FieldData, []byte(req.Message)),
-		hotline.NewField(hotline.FieldChatOptions, []byte{0}),
-	)
-
-	_, _ = w.Write([]byte(`{"msg":"broadcast sent"}`))
 }
 
 // ReloadHandler triggers a reload of the server configuration.

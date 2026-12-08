@@ -42,4 +42,5 @@ type Config struct {
 	EnableBonjour             bool             `yaml:"EnableBonjour"`                                      // Enable service announcement on local network with Bonjour
 	Encoding                  string           `yaml:"Encoding" validate:"omitempty,oneof=macintosh utf8"` // Encoding for filesystem names and server-generated feed news
 	NewsFeeds                 []NewsFeedConfig `yaml:"NewsFeeds" validate:"dive"`                          // Existing threaded-news categories populated from remote feeds
+	Modules                   map[string]bool  `yaml:"Modules"`                                            // Per-module enable switches; a module absent from the map is enabled
 }
