@@ -71,6 +71,16 @@ turns it on and off.
 
 - Standalone service config key: `enabled`, in
   `/home/ubuntu/hl-proxy-relay.json`. Default `false` (off).
+- The toggle lives in the user manager page (the server control
+  panel) at https://hl.htln.fyi/usermgr/, in the Server Control
+  area, under Proxy Relay. It shows the current state (on or off,
+  and the connection count) and a checkbox to enable or disable
+  it. This is a plugin setting, the interim form of the toggle
+  until plugin Phase 2 builds the proper Plugins section. Do
+  not edit the config file by hand to turn it on; use the page.
+  Saving the toggle backs up the config, writes the new state,
+  restarts the proxy relay service, and checks the health
+  endpoint before reporting the result.
 - Web module config key (future): `web.proxy_enabled`, in the
   htln config file. Default `false` (off). It appears as a
   toggle on the web module's settings page in the server control
@@ -182,3 +192,7 @@ module.
 - 2026-12-07: spec written, standalone service built and
   deployed off by default, web client fallback shipped.
   Awaiting Joshua turning the proxy on.
+- 2026-12-08: proxy toggle added to the user manager page
+  (Server Control, Proxy Relay). The config file edit is no
+  longer the way to turn it on; the page is. The toggle is
+  left off.
