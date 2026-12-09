@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jhalter/mobius/hotline"
-	"github.com/jhalter/mobius/internal/htln/modules"
+	"github.com/j0shed/htln/hotline"
+	"github.com/j0shed/htln/internal/htln/modules"
 )
 
 func testServer(t *testing.T) *hotline.Server {
