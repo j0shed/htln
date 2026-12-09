@@ -1,6 +1,6 @@
 // Package servercontrol is the htln server-control module. It adds
 // the server control API routes, starting with POST /api/v1/broadcast.
-// The broadcast endpoint moved here from internal/mobius/api.go
+// The broadcast endpoint moved here from internal/htln/api.go
 // (commit 604ea08); it behaves exactly as it did there.
 package servercontrol
 
@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/jhalter/mobius/hotline"
-	"github.com/jhalter/mobius/internal/htln/modules"
+	"github.com/j0shed/htln/hotline"
+	"github.com/j0shed/htln/internal/htln/modules"
 )
 
 func init() {
