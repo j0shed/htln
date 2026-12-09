@@ -8,9 +8,9 @@ implementation is used as-is; this spec records how it runs here.
 
 `hlrelay` is a WebSocket front for the classic Hotline server. A
 browser cannot open a TCP connection, so the relay carries WebSockets
-to Mobius: a client opens `/trtp` and speaks the classic protocol
+to htln: a client opens `/trtp` and speaks the classic protocol
 inside it, byte for byte, and opens `/htxf` for each file transfer.
-Mobius sees an ordinary client. Nothing about Mobius changes.
+htln sees an ordinary client. Nothing about htln changes.
 
 Result: `https://hl.htln.fyi/` is a web-accessible Hotline server
 as well as a classic one.
@@ -79,17 +79,17 @@ manager are listed on Projekt (Stager jobs 2026-12-07).
 
 ## Rules and limits, verified
 
-- Every relayed client arrives from the relay's address. Mobius
+- Every relayed client arrives from the relay's address. htln
   allows one new connection per 2 seconds per IP, so ALL web
   users share that one allowance. Two people connecting in the
   same 2 seconds: the second one's upstream dial is refused and
   the WebSocket fails. The client should retry. Each `/htxf`
   transfer is also a new upstream connection under the same
-  throttle. Mobius has no config knob to exempt the relay; that
-  would take a code change to Mobius itself.
+  throttle. htln has no config knob to exempt the relay; that
+  would take a code change to htln itself.
 - One socket is one upstream connection. A transfer leaves from
   the same relay address as its control connection, which is the
-  address Mobius binds the transfer reference to.
+  address htln binds the transfer reference to.
 - The relay never parses TRTP. It forwards bytes verbatim and
   connects only to the server it fronts.
 - Docker on the box: the `ubuntu` user cannot reach the daemon
