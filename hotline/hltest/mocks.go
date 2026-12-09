@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/jhalter/mobius/hotline"
+	"github.com/j0shed/htln/hotline"
 	"github.com/stretchr/testify/mock"
 )
 
