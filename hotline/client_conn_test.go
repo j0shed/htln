@@ -436,6 +436,78 @@ func TestClientConn_Disconnect(t *testing.T) {
 		assert.Len(t, peer3.sendCh, 1)
 		mockMgr.AssertExpectations(t)
 	})
+
+	t.Run("sends 118 to remaining private chat members and removes the leaver", func(t *testing.T) {
+		peer := &ClientConn{ID: ClientID{0, 2}, UserName: []byte("peer")}
+		chatMgr := NewMemChatManager()
+
+		mockMgr := &MockClientMgr{}
+		mockMgr.On("Delete", ClientID{0, 1}).Return()
+		mockMgr.On("List").Return([]*ClientConn{
+			{ID: ClientID{0, 1}},
+			peer,
+		})
+		mockMgr.On("Get", ClientID{0, 2}).Return(peer)
+
+		cc := &ClientConn{
+			ID:         ClientID{0, 1},
+			UserName:   []byte("leaver"),
+			Connection: &nopCloserRWC{Buffer: &bytes.Buffer{}},
+			Server: &Server{
+				ClientMgr: mockMgr,
+				ChatMgr:   chatMgr,
+				Logger:    NewTestLogger(),
+			},
+		}
+
+		chatID := chatMgr.New(cc)
+		chatMgr.Join(chatID, peer)
+
+		cc.Disconnect()
+
+		// The remaining member gets tran 118 for the chat first, then
+		// tran 302 for the disconnect.
+		require.Len(t, peer.sendCh, 2)
+		leave := <-peer.sendCh
+		assert.Equal(t, TranNotifyChatDeleteUser, leave.Type)
+		assert.Equal(t, chatID[:], leave.GetField(FieldChatID).Data)
+		assert.Equal(t, []byte{0, 1}, leave.GetField(FieldUserID).Data)
+		gone := <-peer.sendCh
+		assert.Equal(t, TranNotifyDeleteUser, gone.Type)
+
+		// The leaver is gone from the chat; the chat survives with the peer.
+		assert.Equal(t, []*ClientConn{peer}, chatMgr.Members(chatID))
+		mockMgr.AssertExpectations(t)
+	})
+
+	t.Run("destroys the chat when the last member disconnects", func(t *testing.T) {
+		chatMgr := NewMemChatManager()
+
+		mockMgr := &MockClientMgr{}
+		mockMgr.On("Delete", ClientID{0, 1}).Return()
+		mockMgr.On("List").Return([]*ClientConn{
+			{ID: ClientID{0, 1}},
+		})
+
+		cc := &ClientConn{
+			ID:         ClientID{0, 1},
+			UserName:   []byte("solo"),
+			Connection: &nopCloserRWC{Buffer: &bytes.Buffer{}},
+			Server: &Server{
+				ClientMgr: mockMgr,
+				ChatMgr:   chatMgr,
+				Logger:    NewTestLogger(),
+			},
+		}
+
+		chatID := chatMgr.New(cc)
+
+		cc.Disconnect()
+
+		assert.Empty(t, chatMgr.chats, "last member disconnect destroys the chat")
+		assert.Nil(t, chatMgr.Members(chatID))
+		mockMgr.AssertExpectations(t)
+	})
 }
 
 func TestClientConn_handleTransaction(t *testing.T) {
