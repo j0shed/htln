@@ -1,4 +1,4 @@
-module github.com/jhalter/mobius
+module github.com/j0shed/htln
 
 go 1.27.3
 
