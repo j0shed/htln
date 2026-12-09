@@ -9,10 +9,10 @@ const BanDuration = 30 * time.Minute
 
 // Redis key constants for ban management
 const (
-	RedisKeyBannedIPs       = "mobius:banned:ips"
-	RedisKeyBannedUsers     = "mobius:banned:users"
-	RedisKeyBannedNicknames = "mobius:banned:nicknames"
-	RedisKeyTempBannedIPs   = "mobius:temp_banned:ips:"
+	RedisKeyBannedIPs       = "htln:banned:ips"
+	RedisKeyBannedUsers     = "htln:banned:users"
+	RedisKeyBannedNicknames = "htln:banned:nicknames"
+	RedisKeyTempBannedIPs   = "htln:temp_banned:ips:"
 )
 
 type BanMgr interface {
