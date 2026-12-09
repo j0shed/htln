@@ -5,9 +5,9 @@ before:
     - go mod tidy
 
 builds:
-  - id: "mobius-hotline-server"
-    main: ./cmd/mobius-hotline-server
-    binary: mobius-hotline-server
+  - id: "htln-hotline-server"
+    main: ./cmd/htln-hotline-server
+    binary: htln-hotline-server
     env:
       - CGO_ENABLED=0
     goarch:
@@ -21,9 +21,9 @@ builds:
     ignore:
       - goos: windows
         goarch: arm
-#  - id: "mobius-hotline-client"
-#    main: ./cmd/mobius-hotline-client
-#    binary: mobius-hotline-client
+#  - id: "htln-hotline-client"
+#    main: ./cmd/htln-hotline-client
+#    binary: htln-hotline-client
 #    env:
 #      - CGO_ENABLED=0
 #    goarch:
@@ -35,7 +35,7 @@ builds:
 #      - darwin
 
 archives:
-  - id: "mobius-hotline-server"
+  - id: "htln-hotline-server"
     format: tar.gz
     # this name template makes the OS and Arch compatible with the results of `uname`.
     name_template: >-
@@ -49,7 +49,7 @@ archives:
     format_overrides:
       - goos: windows
         format: zip
-#  - id: "mobius-hotline-client"
+#  - id: "htln-hotline-client"
 #    format: tar.gz
 #    # this name template makes the OS and Arch compatible with the results of `uname`.
 #    name_template: >-
