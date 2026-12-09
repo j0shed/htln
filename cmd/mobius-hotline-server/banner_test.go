@@ -53,7 +53,10 @@ func TestBannerSessionReloadAndTransfer(t *testing.T) {
 	})
 	newSession := func() *hotline.ClientConn {
 		return &hotline.ClientConn{
-			Server: srv, Account: &hotline.Account{Login: "guest", Name: "Guest"}, Logger: logger,
+			// Version 190: a current client, so the version-gated
+			// banner announce (tran 122, 151+) is sent.
+			Version: []byte{0, 0xbe},
+			Server:  srv, Account: &hotline.Account{Login: "guest", Name: "Guest"}, Logger: logger,
 			ClientFileTransferMgr: hotline.NewClientFileTransferMgr(),
 		}
 	}
