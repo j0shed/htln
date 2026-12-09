@@ -312,7 +312,11 @@ func HandleJoinChat(cc *hotline.ClientConn, t *hotline.Transaction) (res []hotli
 		)
 	}
 
-	cc.Server.ChatMgr.Join(chatID, cc)
+	// Join reports false when the chat does not exist; the client gets
+	// an error reply instead of silence from a nil dereference.
+	if !cc.Server.ChatMgr.Join(chatID, cc) {
+		return cc.NewErrReply(t, ErrMsgChatNotFound)
+	}
 
 	subject := cc.Server.ChatMgr.GetSubject(chatID)
 
