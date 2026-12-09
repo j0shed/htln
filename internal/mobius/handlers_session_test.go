@@ -455,7 +455,7 @@ func TestHandleTranAgreed(t *testing.T) {
 						}()},
 					Icon:    []byte{0, 1},
 					Flags:   [2]byte{0, 1},
-					Version: []byte{0, 1},
+					Version: []byte{0, 0xbe},
 					ID:      [2]byte{0, 1},
 					Logger:  NewTestLogger(),
 					Server: &hotline.Server{
@@ -512,7 +512,7 @@ func TestHandleTranAgreed(t *testing.T) {
 						}()},
 					Icon:    []byte{0, 1},
 					Flags:   [2]byte{0, 1},
-					Version: []byte{0, 1},
+					Version: []byte{0, 0xbe},
 					ID:      [2]byte{0, 1},
 					Logger:  NewTestLogger(),
 					Server: &hotline.Server{
@@ -568,7 +568,7 @@ func TestHandleTranAgreed(t *testing.T) {
 						}()},
 					Icon:    []byte{0, 1},
 					Flags:   [2]byte{0, 1},
-					Version: []byte{0, 1},
+					Version: []byte{0, 0xbe},
 					ID:      [2]byte{0, 1},
 					Logger:  NewTestLogger(),
 					Server: &hotline.Server{
@@ -599,6 +599,144 @@ func TestHandleTranAgreed(t *testing.T) {
 						hotline.NewField(hotline.FieldBannerType, []byte("GIFf")),
 					},
 				},
+				{
+					ClientID: [2]byte{0, 1},
+					IsReply:  0x01,
+					Fields:   []hotline.Field{},
+				},
+			},
+		},
+		{
+			name: "version 150 gets no banner",
+			args: args{
+				cc: &hotline.ClientConn{
+					Account: &hotline.Account{
+						Access: func() hotline.AccessBitmap {
+							var bits hotline.AccessBitmap
+							bits.Set(hotline.AccessDisconUser)
+							bits.Set(hotline.AccessAnyName)
+							return bits
+						}()},
+					Icon:    []byte{0, 1},
+					Flags:   [2]byte{0, 1},
+					Version: []byte{0, 150},
+					ID:      [2]byte{0, 1},
+					Logger:  NewTestLogger(),
+					Server: &hotline.Server{
+						TextDecoder: charmap.Macintosh.NewDecoder(),
+						TextEncoder: charmap.Macintosh.NewEncoder(),
+						Config: hotline.Config{
+							BannerFile: "Banner.jpg",
+						},
+						ClientMgr: func() *hltest.MockClientMgr {
+							m := hltest.MockClientMgr{}
+							m.On("List").Return([]*hotline.ClientConn{})
+							return &m
+						}(),
+					},
+				},
+				t: hotline.NewTransaction(
+					hotline.TranAgreed, [2]byte{},
+					hotline.NewField(hotline.FieldUserName, []byte("username")),
+					hotline.NewField(hotline.FieldUserIconID, []byte{0, 1}),
+					hotline.NewField(hotline.FieldOptions, []byte{0, 0}),
+				),
+			},
+			wantRes: []hotline.Transaction{
+				{
+					ClientID: [2]byte{0, 1},
+					IsReply:  0x01,
+					Fields:   []hotline.Field{},
+				},
+			},
+		},
+		{
+			name: "version 151 gets the banner",
+			args: args{
+				cc: &hotline.ClientConn{
+					Account: &hotline.Account{
+						Access: func() hotline.AccessBitmap {
+							var bits hotline.AccessBitmap
+							bits.Set(hotline.AccessDisconUser)
+							bits.Set(hotline.AccessAnyName)
+							return bits
+						}()},
+					Icon:    []byte{0, 1},
+					Flags:   [2]byte{0, 1},
+					Version: []byte{0, 151},
+					ID:      [2]byte{0, 1},
+					Logger:  NewTestLogger(),
+					Server: &hotline.Server{
+						TextDecoder: charmap.Macintosh.NewDecoder(),
+						TextEncoder: charmap.Macintosh.NewEncoder(),
+						Config: hotline.Config{
+							BannerFile: "Banner.jpg",
+						},
+						ClientMgr: func() *hltest.MockClientMgr {
+							m := hltest.MockClientMgr{}
+							m.On("List").Return([]*hotline.ClientConn{})
+							return &m
+						}(),
+					},
+				},
+				t: hotline.NewTransaction(
+					hotline.TranAgreed, [2]byte{},
+					hotline.NewField(hotline.FieldUserName, []byte("username")),
+					hotline.NewField(hotline.FieldUserIconID, []byte{0, 1}),
+					hotline.NewField(hotline.FieldOptions, []byte{0, 0}),
+				),
+			},
+			wantRes: []hotline.Transaction{
+				{
+					ClientID: [2]byte{0, 1},
+					Type:     [2]byte{0, 0x7a},
+					Fields: []hotline.Field{
+						hotline.NewField(hotline.FieldBannerType, []byte("JPEG")),
+					},
+				},
+				{
+					ClientID: [2]byte{0, 1},
+					IsReply:  0x01,
+					Fields:   []hotline.Field{},
+				},
+			},
+		},
+		{
+			name: "no reported version gets no banner",
+			args: args{
+				cc: &hotline.ClientConn{
+					Account: &hotline.Account{
+						Access: func() hotline.AccessBitmap {
+							var bits hotline.AccessBitmap
+							bits.Set(hotline.AccessDisconUser)
+							bits.Set(hotline.AccessAnyName)
+							return bits
+						}()},
+					Icon:   []byte{0, 1},
+					Flags:  [2]byte{0, 1},
+					ID:     [2]byte{0, 1},
+					Logger: NewTestLogger(),
+					Server: &hotline.Server{
+						TextDecoder: charmap.Macintosh.NewDecoder(),
+						TextEncoder: charmap.Macintosh.NewEncoder(),
+						Config: hotline.Config{
+							BannerFile: "Banner.jpg",
+						},
+						ClientMgr: func() *hltest.MockClientMgr {
+							m := hltest.MockClientMgr{}
+							m.On("List").Return([]*hotline.ClientConn{})
+							return &m
+						}(),
+					},
+				},
+				t: hotline.NewTransaction(
+					hotline.TranAgreed, [2]byte{},
+					hotline.NewField(hotline.FieldUserName, []byte("username")),
+					hotline.NewField(hotline.FieldUserIconID, []byte{0, 1}),
+					hotline.NewField(hotline.FieldOptions, []byte{0, 0}),
+				),
+			},
+			wantRes: []hotline.Transaction{
 				{
 					ClientID: [2]byte{0, 1},
 					IsReply:  0x01,
