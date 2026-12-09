@@ -2,15 +2,15 @@
 
 ## Background
 
-The Hotline protocol was designed for classic Mac OS, which used an encoding called Mac Roman for text. Modern operating systems use UTF-8 instead. Mobius translates filesystem names and newly imported feed news so that classic Hotline clients and modern UTF-8 sources can work together. Most other protocol text remains raw bytes.
+The Hotline protocol was designed for classic Mac OS, which used an encoding called Mac Roman for text. Modern operating systems use UTF-8 instead. htln translates filesystem names and newly imported feed news so that classic Hotline clients and modern UTF-8 sources can work together. Most other protocol text remains raw bytes.
 
-By default, Mobius assumes all clients use Mac Roman encoding. If your server exclusively serves modern UTF-8 clients, you can disable the Mac Roman conversion. This document explains how encoding works and how to configure it.
+By default, htln assumes all clients use Mac Roman encoding. If your server exclusively serves modern UTF-8 clients, you can disable the Mac Roman conversion. This document explains how encoding works and how to configure it.
 
 ## How It Works
 
 ### File and folder names are translated
 
-When a Hotline client uploads, downloads, browses, creates, or renames files and folders, Mobius translates the names between Mac Roman and UTF-8:
+When a Hotline client uploads, downloads, browses, creates, or renames files and folders, htln translates the names between Mac Roman and UTF-8:
 
 - **Client to server**: File and folder names arriving from clients are converted from Mac Roman to UTF-8 before being written to the filesystem.
 - **Server to client**: File and folder names read from the filesystem are converted from UTF-8 to Mac Roman before being sent to clients.
@@ -20,7 +20,7 @@ This means files on disk always use UTF-8 names, regardless of what encoding the
 ### Server-generated feed news is translated
 
 RSS and Atom sources are UTF-8 server data rather than client-authored Hotline
-text. Mobius encodes each imported article's title, author, and body when it is
+text. htln encodes each imported article's title, author, and body when it is
 first added to `ThreadedNews.yaml`. With the default `macintosh` setting,
 characters that Mac Roman cannot represent are replaced. With `utf8`, feed text
 is stored unchanged.
