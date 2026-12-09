@@ -88,7 +88,7 @@ listener and the relay test):
   with fields 102 name, 103 id, 104 icon, 112 flags. Accept both
   shapes.
 - Keepalive is transaction 500 every 60 seconds.
-- Mobius allows one new connection per 2 seconds per IP, and every
+- htln allows one new connection per 2 seconds per IP, and every
   relayed client arrives from the relay address. If connect fails,
   retry with backoff and say so in the UI; do not hammer it.
 - The relay needs no auth. The discovery document at
