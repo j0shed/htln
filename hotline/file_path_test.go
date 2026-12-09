@@ -85,7 +85,7 @@ func Test_readPath(t *testing.T) {
 		{
 			name: "when filePath is invalid",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: []byte{
 					0x61,
 				},
@@ -99,25 +99,25 @@ func Test_readPath(t *testing.T) {
 		{
 			name: "when filePath is nil",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: nil,
 				fileName: []byte("foo"),
 			},
-			want: "/usr/local/var/mobius/Files/foo",
+			want: "/usr/local/var/htln/Files/foo",
 		},
 		{
 			name: "when fileName contains .. ",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: nil,
 				fileName: []byte("../../../foo"),
 			},
-			want: "/usr/local/var/mobius/Files/foo",
+			want: "/usr/local/var/htln/Files/foo",
 		},
 		{
 			name: "when filePath contains .. ",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: []byte{
 					0x00, 0x02,
 					0x00, 0x00,
@@ -129,12 +129,12 @@ func Test_readPath(t *testing.T) {
 				},
 				fileName: []byte("foo"),
 			},
-			want: "/usr/local/var/mobius/Files/A SubDir/foo",
+			want: "/usr/local/var/htln/Files/A SubDir/foo",
 		},
 		{
 			name: "when a filePath entry contains .. ",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: []byte{
 					0x00, 0x01,
 					0x00, 0x00,
@@ -143,16 +143,16 @@ func Test_readPath(t *testing.T) {
 				},
 				fileName: []byte("foo"),
 			},
-			want: "/usr/local/var/mobius/Files/A SubDir/foo",
+			want: "/usr/local/var/htln/Files/A SubDir/foo",
 		},
 		{
 			name: "when filePath and fileName are nil",
 			args: args{
-				fileRoot: "/usr/local/var/mobius/Files",
+				fileRoot: "/usr/local/var/htln/Files",
 				filePath: nil,
 				fileName: nil,
 			},
-			want: "/usr/local/var/mobius/Files",
+			want: "/usr/local/var/htln/Files",
 		},
 		{
 			name: "when fileRoot contains non-ASCII UTF-8 characters",
