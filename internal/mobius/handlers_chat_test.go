@@ -1050,7 +1050,7 @@ func TestHandleJoinChat(t *testing.T) {
 								},
 							})
 							// Mock join operation
-							m.On("Join", hotline.ChatID{0, 0, 0, 1}, mock.AnythingOfType("*hotline.ClientConn")).Return()
+							m.On("Join", hotline.ChatID{0, 0, 0, 1}, mock.AnythingOfType("*hotline.ClientConn")).Return(true)
 							// Mock members after join (including new user)
 							m.On("Members", hotline.ChatID{0, 0, 0, 1}).Return([]*hotline.ClientConn{
 								{
@@ -1155,7 +1155,7 @@ func TestHandleJoinChat(t *testing.T) {
 							// Mock empty chat before join
 							m.On("Members", hotline.ChatID{0, 0, 0, 2}).Return([]*hotline.ClientConn{})
 							// Mock join operation
-							m.On("Join", hotline.ChatID{0, 0, 0, 2}, mock.AnythingOfType("*hotline.ClientConn")).Return()
+							m.On("Join", hotline.ChatID{0, 0, 0, 2}, mock.AnythingOfType("*hotline.ClientConn")).Return(true)
 							// Mock members after join
 							m.On("Members", hotline.ChatID{0, 0, 0, 2}).Return([]*hotline.ClientConn{
 								{
@@ -1199,6 +1199,52 @@ func TestHandleJoinChat(t *testing.T) {
 				t.Errorf("HandleJoinChat() got = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestHandleJoinChat_UnknownChat(t *testing.T) {
+	cc := &hotline.ClientConn{
+		UserName: []byte("NewUser"),
+		ID:       [2]byte{0, 3},
+		Icon:     []byte{0, 5},
+		Flags:    [2]byte{0, 1},
+		Account: &hotline.Account{
+			Access: hotline.AccessBitmap{255, 255, 255, 255, 255, 255, 255, 255},
+		},
+		Server: &hotline.Server{
+			TextDecoder: charmap.Macintosh.NewDecoder(),
+			TextEncoder: charmap.Macintosh.NewEncoder(),
+			ChatMgr: func() *hltest.MockChatManager {
+				m := hltest.MockChatManager{}
+				m.On("Members", hotline.ChatID{0, 0, 0, 9}).Return([]*hotline.ClientConn{})
+				m.On("Join", hotline.ChatID{0, 0, 0, 9}, mock.AnythingOfType("*hotline.ClientConn")).Return(false)
+				return &m
+			}(),
+		},
+	}
+	tr := hotline.Transaction{
+		Type: [2]byte{0, 0x74}, // TranJoinChat
+		ID:   [4]byte{0, 0, 0, 1},
+		Fields: []hotline.Field{
+			hotline.NewField(hotline.FieldChatID, []byte{0, 0, 0, 9}),
+		},
+	}
+
+	want := []hotline.Transaction{
+		{
+			ClientID:  [2]byte{0, 3},
+			IsReply:   0x01,
+			ID:        [4]byte{0, 0, 0, 1},
+			ErrorCode: [4]byte{0, 0, 0, 1},
+			Fields: []hotline.Field{
+				hotline.NewField(hotline.FieldError, []byte("Chat not found.")),
+			},
+		},
+	}
+
+	got := HandleJoinChat(cc, &tr)
+	if !TranAssertEqual(t, want, got) {
+		t.Errorf("HandleJoinChat() got = %v, want %v", got, want)
 	}
 }
 
