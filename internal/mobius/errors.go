@@ -86,6 +86,7 @@ const (
 	ErrMsgUserNotFound       = "User not found."
 	ErrMsgInvalidUserID      = "Invalid user ID."
 	ErrMsgInvalidChatID      = "Invalid chat ID."
+	ErrMsgChatNotFound       = "Chat not found."
 	ErrMsgCreateAlias        = "Error creating alias"
 	ErrMsgUpdateAccount      = "Error updating account."
 	ErrMsgDeleteAccount      = "Error deleting account."
