@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
-  title: Mobius API
+  title: htln API
   description: REST API for managing a Hotline server
   version: 1.0.0
   contact:
-    name: Mobius
-    url: https://github.com/jhalter/mobius
+    name: htln
+    url: https://github.com/j0shed/htln
 servers:
   - url: http://localhost:5603
     description: Local development server
