@@ -2,11 +2,11 @@
 
 htln is a Hotline server in Go: the Hotline core plus built-in service modules, in one binary. It runs a classic Hotline server on the standard ports, and the same process can also serve Carracho and KDX clients, answer as a Gemini bot in public chat, and expose the server over plain HTTP for clients that cannot speak the Hotline wire protocol.
 
-htln is a fork of [Mobius](https://github.com/jhalter/mobius) by jhalter, MIT licensed. The Hotline core is Mobius, kept close to upstream. Everything new in htln lives in modules, not in the core. The binary is still named `mobius-hotline-server`.
+htln is a fork of [Mobius](https://github.com/jhalter/mobius) by jhalter, MIT licensed. The Hotline core is upstream code, kept close to upstream. Everything new in htln lives in modules, not in the core. The binary is named `htln-hotline-server`.
 
 htln is the server at the center of [Hotline 2.0](https://hotline2.com), the community effort to keep Hotline alive. The live server runs at `hl.htln.fyi`.
 
-## How htln differs from Mobius
+## How htln differs from upstream
 
 - **Service modules.** Carracho, KDX, Gemini, the HTTP relay, and server control are built-in modules with their own listeners, settings, and API routes. They are toggled in `config.yaml` and never patch the core. See [Modules](#modules).
 - **Banner version gate.** The server banner (tran 122) is sent only to clients reporting version 151 or later (Hotline 1.5.1). Older clients and clients that report no version get no banner, as the protocol requires.
@@ -14,7 +14,7 @@ htln is the server at the center of [Hotline 2.0](https://hotline2.com), the com
 - **Service accounts and presence.** A module can declare a service account, which the core provisions and announces in the user list like an ordinary login, so bots are seen. The Gemini bot uses this: it appears in the user list with the bot icon.
 - **Broadcast policy.** The admin chooses where server broadcasts appear: in the bell/tasks list, as lines in chat, or both. The policy is read live from `config.yaml`, so a save takes effect without a restart.
 
-Everything else in the Hotline core, file handling, news, and the admin API behaves as in Mobius, except where this guide says otherwise.
+Everything else in the Hotline core, file handling, news, and the admin API behaves as in upstream, except where this guide says otherwise.
 
 ## Modules
 
@@ -126,7 +126,7 @@ HttpRelay:
   MaxUploadBytes: 536870912
 ```
 
-Its API is separate from the Mobius API and is documented in `api-relay.yaml`: create and delete sessions, list users, send and poll chat, send and read private messages, list files, upload, and download with resume. The web client and other HTTP clients use this bridge.
+Its API is separate from the htln API and is documented in `api-relay.yaml`: create and delete sessions, list users, send and poll chat, send and read private messages, list files, upload, and download with resume. The web client and other HTTP clients use this bridge.
 
 ## Installation
 
@@ -141,7 +141,7 @@ cd htln
 make server
 ```
 
-This produces `mobius-hotline-server` in the repository root. Run the tests with `go test ./...`.
+This produces `htln-hotline-server` in the repository root. Run the tests with `go test ./...`.
 
 ## Server configuration
 
@@ -166,7 +166,7 @@ config
 Generate it with `-init`:
 
 ```bash
-./mobius-hotline-server -init -config config
+./htln-hotline-server -init -config config
 ```
 
 The default configuration is embedded in the binary. Point the server at the directory with `-config` on later runs.
@@ -241,8 +241,8 @@ The full target path must already exist as an ordinary category. Whenever a clie
 By default the server listens on ports 5500/5501 of all interfaces, with TLS on 5600/5601, and info level logging to STDOUT. Use `-h` for the full option list:
 
 ```
-$ mobius-hotline-server -h
-Usage of mobius-hotline-server:
+$ htln-hotline-server -h
+Usage of htln-hotline-server:
   -api-addr string
     	Enable HTTP API endpoint on address and port
   -api-key string
@@ -277,7 +277,7 @@ Usage of mobius-hotline-server:
     	Print version and exit
 ```
 
-To run as a systemd service, refer to the sample unit file: [mobius-hotline-server.service](https://github.com/j0shed/htln/blob/master/cmd/mobius-hotline-server/mobius-hotline-server.service)
+To run as a systemd service, refer to the sample unit file: [htln-hotline-server.service](https://github.com/j0shed/htln/blob/master/cmd/htln-hotline-server/htln-hotline-server.service)
 
 Connection logs carry `remote_addr` (IP and source port) so events for one connection can be correlated. Each connection ends with a `Connection closed` summary containing its last stage, whether the handshake and authentication completed, how many requests were received and handled, how long it lasted, and why it closed. After login, each request is logged with its operation name, transaction id, and transaction type. Payloads and passwords are never included in these diagnostics.
 
@@ -298,7 +298,7 @@ The server includes an optional HTTP API for server administration and user mana
 To enable it, use `--api-addr` with an IP and port:
 
 ```bash
-mobius-hotline-server --api-addr=127.0.0.1:5603
+htln-hotline-server --api-addr=127.0.0.1:5603
 ```
 
 To require authentication, set `--api-key` and send it in the `X-API-Key` header:
@@ -334,6 +334,6 @@ Related Hotline 2.0 projects, each its own repository:
 
 ## Credits
 
-htln is a fork of [Mobius](https://github.com/jhalter/mobius) by jhalter, MIT licensed. The Hotline core, the file stores, the admin API, the banner system, and feed-backed news are Mobius work, kept and built on here.
+htln is a fork of [Mobius](https://github.com/jhalter/mobius) by jhalter, MIT licensed. The Hotline core, the file stores, the admin API, the banner system, and feed-backed news are upstream work, kept and built on here.
 
 The Carracho wire protocol was studied from the reconstructed classic protocol in [ProfDrLuigi/Carracho](https://github.com/ProfDrLuigi/Carracho) and the HLWiki Carracho protocol page. The implementation here is clean-room Go; no code was copied. The KDX protocol was studied from the from-scratch Rust rebuild [iamkhayyam/kdx-hotline](https://github.com/iamkhayyam/kdx-hotline). The full record of code used and inspected, per spec, is in the specs linked above and in the Credits panel at [https://hl.htln.fyi/](https://hl.htln.fyi/).
