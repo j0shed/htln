@@ -431,6 +431,20 @@ func (cc *ClientConn) Disconnect() {
 	// Remove the client from the manager first so no new transactions are routed to it.
 	cc.Server.ClientMgr.Delete(cc.ID)
 
+	// Remove the client from every private chat and tell the remaining
+	// members (tran 118), so they do not keep a stale roster. Chats
+	// left empty are destroyed by LeaveAll. The ChatMgr is nil in some
+	// unit tests that build a bare Server, so guard it.
+	if chatMgr := cc.Server.ChatMgr; chatMgr != nil {
+		for _, chatID := range chatMgr.LeaveAll(cc.ID) {
+			for _, m := range chatMgr.Members(chatID) {
+				cc.Server.Send(NewTransaction(TranNotifyChatDeleteUser, m.ID,
+					NewField(FieldChatID, chatID[:]),
+					NewField(FieldUserID, cc.ID[:])))
+			}
+		}
+	}
+
 	for _, t := range cc.NotifyOthers(NewTransaction(TranNotifyDeleteUser, [2]byte{}, NewField(FieldUserID, cc.ID[:]))) {
 		cc.Server.Send(t)
 	}
