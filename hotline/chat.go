@@ -16,8 +16,13 @@ type ChatID [4]byte
 type ChatManager interface {
 	New(cc *ClientConn) ChatID
 	GetSubject(id ChatID) string
-	Join(id ChatID, cc *ClientConn)
+	// Join adds cc to the chat and reports whether the chat exists.
+	Join(id ChatID, cc *ClientConn) bool
 	Leave(id ChatID, clientID [2]byte)
+	// LeaveAll removes clientID from every chat it is a member of,
+	// destroying chats that become empty, and returns the chat IDs
+	// the client was a member of.
+	LeaveAll(clientID [2]byte) []ChatID
 	SetSubject(id ChatID, subject string)
 	Members(id ChatID) []*ClientConn
 }
@@ -48,12 +53,16 @@ func (cm *MemChatManager) New(cc *ClientConn) ChatID {
 	return randID
 }
 
-func (cm *MemChatManager) Join(id ChatID, cc *ClientConn) {
+func (cm *MemChatManager) Join(id ChatID, cc *ClientConn) bool {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	chat := cm.chats[id]
+	chat, ok := cm.chats[id]
+	if !ok {
+		return false
+	}
 	chat.ClientConn[cc.ID] = cc
+	return true
 }
 
 func (cm *MemChatManager) Leave(id ChatID, clientID [2]byte) {
@@ -66,20 +75,52 @@ func (cm *MemChatManager) Leave(id ChatID, clientID [2]byte) {
 	}
 
 	delete(privChat.ClientConn, clientID)
+
+	// An empty chat is destroyed rather than left to accumulate.
+	if len(privChat.ClientConn) == 0 {
+		delete(cm.chats, id)
+	}
+}
+
+// LeaveAll removes clientID from every chat it is a member of, destroying
+// chats that become empty, and returns the chat IDs the client was in.
+func (cm *MemChatManager) LeaveAll(clientID [2]byte) []ChatID {
+	cm.mu.Lock()
+	defer cm.mu.Unlock()
+
+	var left []ChatID
+	for id, chat := range cm.chats {
+		if _, ok := chat.ClientConn[clientID]; !ok {
+			continue
+		}
+		delete(chat.ClientConn, clientID)
+		left = append(left, id)
+		if len(chat.ClientConn) == 0 {
+			delete(cm.chats, id)
+		}
+	}
+	return left
 }
 
 func (cm *MemChatManager) GetSubject(id ChatID) string {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	return cm.chats[id].Subject
+	chat, ok := cm.chats[id]
+	if !ok {
+		return ""
+	}
+	return chat.Subject
 }
 
 func (cm *MemChatManager) Members(id ChatID) []*ClientConn {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	chat := cm.chats[id]
+	chat, ok := cm.chats[id]
+	if !ok {
+		return nil
+	}
 
 	var members []*ClientConn
 	for _, cc := range chat.ClientConn {
@@ -95,7 +136,10 @@ func (cm *MemChatManager) SetSubject(id ChatID, subject string) {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	chat := cm.chats[id]
+	chat, ok := cm.chats[id]
+	if !ok {
+		return
+	}
 
 	chat.Subject = subject
 }
