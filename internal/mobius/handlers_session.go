@@ -9,6 +9,19 @@ import (
 	"github.com/jhalter/mobius/hotline"
 )
 
+// minBannerClientVersion is the lowest client version (151, Hotline 1.5.1)
+// that receives the banner announce, tran 122, per the standard.
+const minBannerClientVersion = 151
+
+// clientVersion decodes the 2-byte big-endian client version from the
+// login transaction, or 0 when the client reported none.
+func clientVersion(cc *hotline.ClientConn) int {
+	if len(cc.Version) < 2 {
+		return 0
+	}
+	return int(binary.BigEndian.Uint16(cc.Version))
+}
+
 // HandleUserBroadcast broadcasts a message to all users on the server.
 //
 // Access: Broadcast (32)
@@ -159,7 +172,11 @@ func HandleTranAgreed(cc *hotline.ClientConn, t *hotline.Transaction) (res []hot
 	)
 	res = append(res, trans...)
 
-	if cc.Server.Config.BannerFile != "" || cc.Server.Config.BannerDirectory != "" {
+	// The standard gates the banner announce (tran 122) on clients
+	// reporting version 151 or later; older clients do not understand
+	// it. A client that reports no version is treated as pre-1.5.1
+	// and gets no banner.
+	if clientVersion(cc) >= minBannerClientVersion && (cc.Server.Config.BannerFile != "" || cc.Server.Config.BannerDirectory != "") {
 		banner := cc.Banner()
 		if banner.TypeCode != "" {
 			res = append(res, hotline.NewTransaction(hotline.TranServerBanner, cc.ID, hotline.NewField(hotline.FieldBannerType, []byte(banner.TypeCode))))
