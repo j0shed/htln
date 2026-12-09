@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/jhalter/mobius/hotline"
+	"github.com/j0shed/htln/hotline"
 )
 
 // Host is what the core hands to a module when it loads. It is the
