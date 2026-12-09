@@ -246,12 +246,20 @@ func (m *MockChatManager) GetSubject(id hotline.ChatID) string {
 	return args.String(0)
 }
 
-func (m *MockChatManager) Join(id hotline.ChatID, cc *hotline.ClientConn) {
-	m.Called(id, cc)
+func (m *MockChatManager) Join(id hotline.ChatID, cc *hotline.ClientConn) bool {
+	args := m.Called(id, cc)
+
+	return args.Bool(0)
 }
 
 func (m *MockChatManager) Leave(id hotline.ChatID, clientID [2]byte) {
 	m.Called(id, clientID)
+}
+
+func (m *MockChatManager) LeaveAll(clientID [2]byte) []hotline.ChatID {
+	args := m.Called(clientID)
+
+	return args.Get(0).([]hotline.ChatID)
 }
 
 func (m *MockChatManager) SetSubject(id hotline.ChatID, subject string) {
