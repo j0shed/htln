@@ -1,6 +1,6 @@
 # Cloudflare R2 File Store
 
-Mobius can store its file library — the files clients browse, upload, and download — in
+htln can store its file library — the files clients browse, upload, and download — in
 [Cloudflare R2](https://developers.cloudflare.com/r2/) instead of on the server's local disk. R2 is
 an S3-compatible object store with no egress fees, which makes it a good fit for hosting a file
 library that is served to many clients.
@@ -43,7 +43,7 @@ message board, and the banner continue to be read from the local config director
 | `R2_ACCOUNT_ID` | Yes\* | Cloudflare Account ID. Used to build the endpoint `https://<account-id>.r2.cloudflarestorage.com`. |
 | `R2_ENDPOINT` | Yes\* | Explicit S3 endpoint URL. Provide this *instead of* `R2_ACCOUNT_ID` (e.g. when using an R2 custom endpoint). |
 | `R2_PREFIX` | No | Key prefix within the bucket to namespace the file library (e.g. `hotline/files`). Defaults to the bucket root. |
-| `R2_STAGING_DIR` | No | Local directory for buffering in-progress uploads. Defaults to `<system temp dir>/mobius-uploads`. |
+| `R2_STAGING_DIR` | No | Local directory for buffering in-progress uploads. Defaults to `<system temp dir>/htln-uploads`. |
 
 \* Provide **either** `R2_ACCOUNT_ID` **or** `R2_ENDPOINT`. If both are set, `R2_ENDPOINT` wins.
 
@@ -63,7 +63,7 @@ export R2_ACCESS_KEY_ID="your-r2-access-key-id"
 export R2_SECRET_ACCESS_KEY="your-r2-secret-access-key"
 export R2_BUCKET="my-hotline-files"
 
-mobius-hotline-server -file-store r2
+htln-hotline-server -file-store r2
 ```
 
 ### With an optional key prefix
@@ -72,7 +72,7 @@ Useful when a single bucket is shared across environments or applications:
 
 ```bash
 export R2_PREFIX="hotline/files"
-mobius-hotline-server -file-store r2
+htln-hotline-server -file-store r2
 ```
 
 ### With an explicit endpoint
@@ -83,14 +83,14 @@ export R2_ACCESS_KEY_ID="..."
 export R2_SECRET_ACCESS_KEY="..."
 export R2_BUCKET="my-hotline-files"
 
-mobius-hotline-server -file-store r2
+htln-hotline-server -file-store r2
 ```
 
 ### Docker Compose
 
 ```yaml
 services:
-  mobius:
+  htln:
     image: ghcr.io/jhalter/mobius:latest
     command: ["-file-store", "r2"]
     ports:
@@ -105,9 +105,9 @@ services:
     volumes:
       # Optional: persist the upload staging dir across restarts so interrupted
       # uploads can resume. Point R2_STAGING_DIR at this path if you mount it.
-      - mobius-uploads:/tmp/mobius-uploads
+      - htln-uploads:/tmp/htln-uploads
 volumes:
-  mobius-uploads:
+  htln-uploads:
 ```
 
 ## Verifying it's working
