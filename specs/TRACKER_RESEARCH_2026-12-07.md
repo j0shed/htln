@@ -19,7 +19,7 @@ So the universal tracker is modular: Hotline tracker support, KDX tracker suppor
 - Listing: TCP port **5498**. Client sends `HTRK` + version (6 bytes). Tracker replies with `HTRK` + version, then ServerInfoHeader batches (MsgType 1, MsgDataSize, SrvCount, BatchSize), then ServerRecords (IP 4, Port 2, NumUsers 2, TLSPort-or-unused 2, NameSize 1, Name, DescriptionSize 1, Description).
 - Registration: UDP port **5499**. Server sends magic 0x0001, port, user count, TLS port, PassID, name, description, password.
 - Versions: v1 (no auth), v2 (adds login/password fields in the handshake), v3 (see below).
-- Sources: Mobius `hotline/tracker.go` (GetListing, TrackerRegistration); mierau/hotline wiki "Hotline Tracker Protocol"; jhalter/hotline-wireshark-dissector README (HTRK TCP 5498, registration UDP 5498-5499); HLWiki `hlwiki.com/hl-protocol/`.
+- Sources: htln `hotline/tracker.go` (GetListing, TrackerRegistration); mierau/hotline wiki "Hotline Tracker Protocol"; jhalter/hotline-wireshark-dissector README (HTRK TCP 5498, registration UDP 5498-5499); HLWiki `hlwiki.com/hl-protocol/`.
 
 **The four classic trackers (tested 2026-12-08 from this sandbox):**
 
@@ -51,7 +51,7 @@ Notes:
 - A v3 tracker serves v1 and v2 clients and accepts v1/v2 registrations on the same ports. A v3 client SHOULD try TLS first on 5498 and fall back to plaintext v1 if that fails.
 - Warning in the GtkHx protocol doc: pre-spec v1 trackers do not tolerate the v3 handshake; they compare all six bytes of `HTRK 00 01` and either close or go silent. So a v3 probe must be tried carefully and fall back.
 - Companion specs: Tracker Federation (HTFD) and Tracker HTTP API (see 1d and 1e).
-- Mobius does NOT speak v3. It extends v1 by putting the server TLS port in the reserved field (since late 2025). So Hotline 2.0's own server registers via v1.
+- htln does NOT speak v3. It extends v1 by putting the server TLS port in the reserved field (since late 2025). So Hotline 2.0's own server registers via v1.
 
 ### 1b. KDX tracker
 
@@ -144,7 +144,7 @@ Related discovery service: **Mnemosyne** is a Hotline file-search engine that Na
 4. No search API. The web client filters locally; there is no server-side `q`, no paging, no protocol filter.
 5. No liveness probing of its own. It trusts BigRedH's `live.json` for online/users. If BigRedH is stale or down, the proxy has nothing.
 6. No persistence. It is a cache over BigRedH, not a store. It cannot remember servers, track first_seen/last_seen, or serve a tracker list when upstream is down.
-7. No registration endpoint. Hotline servers cannot register with htln.fyi; Mobius registers with the four classic trackers (one-way UDP, no confirmation of acceptance).
+7. No registration endpoint. Hotline servers cannot register with htln.fyi; htln registers with the four classic trackers (one-way UDP, no confirmation of acceptance).
 8. No federation. It does not speak HTFD and cannot peer with Argus or another v3 tracker.
 9. The response shape is custom (`{"updated", "servers"}`), not the v3 HTTP API shape (`{"data": {"servers", "total", "page", "limit"}}`). Any client written against the v3 HTTP API will not understand it.
 
@@ -178,7 +178,7 @@ A small aggregator core plus one add-on library per protocol. The core never spe
 **Normalized server record** (one shape for all protocols):
 `protocol` (hotline/kdx/carracho), `name`, `host`, `port`, `users`, `max_users`, `description`, `online`, `tls` (bool), `software` (string, when known), `capabilities` (set, when known via Info Port or v3 TLV), `first_seen`, `last_seen`, `sources` (which trackers list it), `federated` (bool).
 
-**Add-on 1: Hotline tracker library.** Implements HTRK v1/v2/v3 listing (TCP 5498, TLS-first with plaintext fallback) and v1/v3 registration acceptance (UDP 5499, HMAC optional). This makes htln.fyi a real Hotline tracker, not just an aggregator: Mobius and other servers can register with it directly. It also fetches BigRedH HTTP JSON as a source (that is just another input to the same library, not a separate path). It speaks HTFD federation as a later step (see phases).
+**Add-on 1: Hotline tracker library.** Implements HTRK v1/v2/v3 listing (TCP 5498, TLS-first with plaintext fallback) and v1/v3 registration acceptance (UDP 5499, HMAC optional). This makes htln.fyi a real Hotline tracker, not just an aggregator: htln and other servers can register with it directly. It also fetches BigRedH HTTP JSON as a source (that is just another input to the same library, not a separate path). It speaks HTFD federation as a later step (see phases).
 **Add-on 2: KDX tracker library.** Implements the new kdx-hotline tracker protocol (TrackerListRequest/TrackerListResponse over the KDX TLS wire, port 10700) as a client: it queries known KDX trackers/servers for their directory. Original Haxial UDP tracker support is a research item, not phase 1, because the packet format is not fully public.
 **Add-on 3: Carracho tracker library.** Implements Classic Carracho tracker listing/registration. This is the least-defined add-on because the wire format is not public. Phase 1 is a research spike (packet capture against a live Classic tracker or the new Carracho server) to document the format; the add-on is built once the format is known. The modern Carracho tracker protocol is tracked as a second step once ProfDrLuigi's server publishes it.
 
@@ -201,8 +201,8 @@ The Oracle box (Always Free VM.Standard.E2.1.Micro, 129.146.246.38). No bigger s
 - The aggregator is a small service (Python stdlib, like the current proxy, or Go). It replaces and extends `hl-tracker-proxy.service` on 127.0.0.1:5701. Same Caddy route `/api/trackers` keeps working (back-compat), plus new routes.
 - Storage: SQLite, one file (server records, tracker registry, fetch log). At ~70 Hotline servers + a handful of KDX/Carracho servers, the database is kilobytes. No external database.
 - Liveness: the core probes each listed server's data port (TCP connect to host:port, short timeout) on its own schedule (hourly, like BigRedH), plus trusts BigRedH live.json between probes. One connection at a time, polite, no login (a TCP connect is enough to confirm it answers; a full guest login is only needed for Info Port enrichment, and that is opt-in per server).
-- Resource note: the box already runs Mobius, Radio420, Caddy, the tracker proxy, the listener, and the user manager. The aggregator is the same size as the current proxy (a few MB RAM, negligible CPU). The only new cost is the SQLite file and the hourly probe connections. No upgrade needed.
-- Ports: the aggregator needs to listen on TCP 5498 (HTRK listing) and UDP 5499 (registration) if it accepts Hotline registrations. Those ports are currently unused on the box (Mobius uses 5500/5501, TLS 5600/5601, API 5603; the proxy is 127.0.0.1:5701). Opening 5498/5499 in the Oracle firewall/security list is a config change, not a bigger server. Note: TCP 5499 is also the Info Port default; the aggregator should not also run an Info Port listener on 5499 (different transport, same port number is fine for TCP vs UDP, but keep them distinct in docs).
+- Resource note: the box already runs htln, Radio420, Caddy, the tracker proxy, the listener, and the user manager. The aggregator is the same size as the current proxy (a few MB RAM, negligible CPU). The only new cost is the SQLite file and the hourly probe connections. No upgrade needed.
+- Ports: the aggregator needs to listen on TCP 5498 (HTRK listing) and UDP 5499 (registration) if it accepts Hotline registrations. Those ports are currently unused on the box (htln uses 5500/5501, TLS 5600/5601, API 5603; the proxy is 127.0.0.1:5701). Opening 5498/5499 in the Oracle firewall/security list is a config change, not a bigger server. Note: TCP 5499 is also the Info Port default; the aggregator should not also run an Info Port listener on 5499 (different transport, same port number is fine for TCP vs UDP, but keep them distinct in docs).
 
 ### 3d. htln.fyi search page
 
@@ -244,7 +244,7 @@ The web client (`~/workspace/hotline-2.0/web-client/app.js`) already has a Direc
 3. **Carracho Classic tracker wire format is undocumented.** HLWiki documents only the handshake and passwords. Implementing it needs packet capture or RE. This is the biggest unknown and the reason the Carracho add-on is phase 3, after a research spike.
 4. **Original KDX UDP tracker format is only partially documented.** The crypto constants are public; the message structure is not. The new kdx-hotline tracker protocol is the practical target instead.
 5. **Licenses: no license on the newest code.** iamkhayyam/kdx-hotline, ProfDrLuigi/Carracho, and ProfDrLuigi/Carracho-Server all report no license on GitHub. ProfDrLuigi/Haxial-KDX license is unverified. Treat all of these as reference and interop only. Do not copy code. Implement from protocol specs and observed behavior. The fogWraith v3 specs are documentation; implementing a protocol from a spec is the normal path, but confirm the fogWraith/Hotline repo license before quoting its spec text verbatim in our own docs.
-6. **Mobius does not speak tracker v3.** Hotline 2.0's own server registers via v1. The tracker must accept v1 registrations and enrich them (e.g., Info Port probe) to get v3-style metadata. If Joshua wants Mobius to speak v3 registration, that is a separate change to the Mobius fork.
+6. **htln does not speak tracker v3.** Hotline 2.0's own server registers via v1. The tracker must accept v1 registrations and enrich them (e.g., Info Port probe) to get v3-style metadata. If Joshua wants htln to speak v3 registration, that is a separate change to the htln fork.
 7. **How many live KDX/Carracho servers exist?** The value of those add-ons depends on the census. If there are only one or two KDX servers and no reachable Carracho trackers, phases 2-3 are low priority and phase 1 (Hotline) carries the product.
 8. **Tracker spam and fake servers.** Open registration can be abused (fake servers, decorative entries, which BigRedH already filters out). Mitigations: liveness check before listing, rate limiting, HMAC-signed v3 registration, and a ban list (the v3 HTTP API already defines ban endpoints). Do not list a server that has never answered a probe.
 9. **Privacy if enrichment is added later.** If htln.fyi ever adds BigRedH-style file indexing or a Population page, it must honor the `noindex` folder and offer opt-out, and keep names only on the site (30 days, like BigRedH). File indexing and population are explicitly OUT of scope for this plan; do not add them without a separate decision.
@@ -256,7 +256,7 @@ The web client (`~/workspace/hotline-2.0/web-client/app.js`) already has a Direc
 
 ## 5. Sources
 
-- Mobius tracker code: `~/workspace/hotline-2.0/mobius-fork/hotline/tracker.go`
+- htln tracker code: `~/workspace/hotline-2.0/htln-fork/hotline/tracker.go`
 - Current proxy: `~/workspace/hotline-2.0/tools/hl_tracker_proxy.py`; live at `https://hl.htln.fyi/api/trackers`
 - Tracker v3 spec: fogWraith/Hotline `Docs/Protocol/Tracker/Tracker-Protocol-v3.md` (2026-10-01), `Tracker-Federation.md` (HTFD), `Tracker-HTTP-API.md`, `Docs/Protocol/Hotline-Info-Port.md`
 - Tracker v2 spec: fogWraith/Hotline `Docs/Protocol/Tracker/Tracker-Protocol-v2.md`
