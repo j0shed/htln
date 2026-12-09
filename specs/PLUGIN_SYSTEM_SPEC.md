@@ -6,14 +6,14 @@ this shape: clear, concise, and fitting the spec.
 
 ## What it is
 
-A two-tier plugin system for htln (the Mobius fork, renamed).
+A two-tier plugin system for htln (the htln fork, renamed).
 Tier 1 is built-in modules we made, compiled into htln and toggled
 by config. Tier 2 is an API that lets anyone write and import their
 own add-on as a separate process, without rebuilding htln.
 Both tiers are managed from the server control panel at
 https://hl.htln.fyi/usermgr/.
 
-This exists because Mobius has no plugin system. The broadcast
+This exists because htln has no plugin system. The broadcast
 endpoint was the first Hotline 2.0 feature in the fork, and it
 started as a direct patch into the core because there was nowhere
 else to put it. That is the problem this spec fixes. The broadcast
@@ -42,7 +42,7 @@ patches the core; if it fails to load, htln starts without it.
 The manifest fields, the settings declarations, the modules API,
 and the service accounts are all documented in this spec, and the
 HTTP endpoints are documented in API_REFERENCE.md and in
-mobius-fork/api.yaml. That is the whole interface a module author
+htln-fork/api.yaml. That is the whole interface a module author
 needs.
 
 ## Tier 1: built-in modules
@@ -123,7 +123,7 @@ the panel renders from it. The fields:
 - Settings: the module's declared settings. See the settings
   pages section below.
 - Routes: a function returning the HTTP API routes the module
-  adds. The core mounts them on the Mobius API server
+  adds. The core mounts them on the htln API server
   (127.0.0.1:5603, X-API-Key auth). A module that serves its own
   listener, like the HTTP relay on 127.0.0.1:5704, declares its
   routes for its own server instead.
@@ -142,12 +142,12 @@ and Google OAuth, and an Init that starts the bot.
 The panel and any admin tool read the module list from the
 server, not from a hardcoded list. Two endpoints serve it:
 
-- GET /api/v1/modules, on the Mobius API server (127.0.0.1:5603,
+- GET /api/v1/modules, on the htln API server (127.0.0.1:5603,
   X-API-Key). Returns {"modules": [...]} in registration order.
   Each entry carries name, version, description, provides,
   enabled (from config), and cost_note and pricing_url when the
   module declares them. This is the modules API. It is open and
-  documented in API_REFERENCE.md and mobius-fork/api.yaml.
+  documented in API_REFERENCE.md and htln-fork/api.yaml.
 - GET /api/server/modules and POST /api/server/modules, on the
   user manager page server (127.0.0.1:8090, Bearer token or Sign
   in with Near). The panel reads the list from GET and enables
@@ -303,7 +303,7 @@ MODULE_SERVICE_ACCOUNTS_SPEC.md.
 - Modules API: GET /api/v1/modules is in
   `internal/htln/modules/servercontrol/servercontrol.go`.
   Documented in `specs/API_REFERENCE.md` and
-  `mobius-fork/api.yaml`.
+  `htln-fork/api.yaml`.
 - Service accounts: `MODULE_SERVICE_ACCOUNTS_SPEC.md`.
 - Add-on API: a small service in htln, or a sidecar, on
   127.0.0.1:5702. Decided at build time; the panel and the
