@@ -123,7 +123,7 @@ the client and the relay; the classic ports keep working.
 ## Migration from the current setup
 
 1. Build htln with the web module. Deploy the binary to the
-   Oracle box, replacing the Mobius binary.
+   Oracle box, replacing the htln binary.
 2. Stop and remove the `hlrelay` Docker container.
 3. Caddy keeps proxying `/trtp`, `/htxf`, and
    `/.well-known/hotline` to 127.0.0.1:5700, which is now htln
